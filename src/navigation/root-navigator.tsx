@@ -3,6 +3,7 @@ import MenuNavigator from './menu-navigator';
 import SaveSubscriptionScreen from '../screens/save-subscription-screen';
 import AuthNavigator from './auth-navigator';
 import type { RootNavigatorParamList } from '../types/navigation-params';
+import colorPalette from '../constants/color-palette';
 
 const StackNavigator = createNativeStackNavigator<RootNavigatorParamList>();
 
@@ -18,6 +19,7 @@ export default function RootNavigator () {
 
     return (
         <StackNavigator.Navigator screenOptions={{
+            headerTitleStyle: { color: colorPalette.blackText },
             headerTransparent: true,
             headerBackButtonDisplayMode: 'generic'
         }}>

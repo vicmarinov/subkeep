@@ -5,13 +5,20 @@ import SubscriptionsNavigator from './subscriptions-navigator';
 import { Platform } from 'react-native';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import type { MenuNavigatorParamList } from '../types/navigation-params';
+import colorPalette from '../constants/color-palette';
+import AddSubscriptionButton from '../components/add-subscription-button';
 
 const TabNavigator = createNativeBottomTabNavigator<MenuNavigatorParamList>();
 
 export default function MenuNavigator () {
     // TODO: Make sure that all tab icons are displayed correctly on Android
     return (
-        <TabNavigator.Navigator>
+        <TabNavigator.Navigator screenOptions={{
+            headerShown: true,
+            headerLargeTitleEnabled: true,
+            headerTitleStyle: { color: colorPalette.blackText },
+            headerTransparent: true
+        }}>
             <TabNavigator.Screen
                 name='OverviewTab'
                 component={OverviewScreen}
@@ -26,7 +33,10 @@ export default function MenuNavigator () {
                             type: 'image',
                             source: MaterialIcons
                                 .getImageSourceSync('pie-chart')
-                        }
+                        },
+                    headerRight: () => (
+                        <AddSubscriptionButton />
+                    )
                 }}
             />
             <TabNavigator.Screen
@@ -43,7 +53,8 @@ export default function MenuNavigator () {
                             type: 'image',
                             source: MaterialIcons
                                 .getImageSourceSync('credit-card')
-                        }
+                        },
+                    headerShown: false
                 }}
             />
             <TabNavigator.Screen
