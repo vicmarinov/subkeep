@@ -1,5 +1,8 @@
 import { supabase } from '../lib/supabase';
-import { Brief as SubscriptionBriefData } from '../types/subscriptions';
+import type {
+    Brief as SubscriptionBriefData,
+    WithCategoryName as SubscriptionData
+} from '../types/subscriptions';
 
 async function getAll (
     abortController: AbortController,
@@ -38,7 +41,28 @@ async function getAll (
     return response.data;
 }
 
+async function getById (
+    id: string,
+    abortController: AbortController
+): Promise<SubscriptionData | null> {
+    const response = await supabase
+        .from('subscriptions')
+        .select(`
+            *,
+            ...categories ( categoryName:name )
+        `)
+        .eq('id', id)
+        .abortSignal(abortController.signal);
+    
+    if (!response.success) {
+        throw response.error;
+    }
+
+    return response.data.at(0) ?? null;
+}
+
 const subscriptionService = {
-    getAll
+    getAll,
+    getById
 };
 export default subscriptionService;

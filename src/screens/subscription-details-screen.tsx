@@ -1,16 +1,139 @@
-import { Link } from '@react-navigation/native';
-import { Text } from 'react-native';
+import { useState, useEffect } from 'react';
+import { Text, View, Alert, StyleSheet } from 'react-native';
 import type { SubscriptionsNavigatorScreenProps } from '../types/screen-props';
 import Screen from '../components/screen';
+import Message from '../components/message';
+import CategoryIcon from '../components/category-icon';
+import DataList from '../components/data-list';
+import Button from '../components/button';
+import type { WithCategoryName as SubscriptionData } from '../types/subscriptions';
+import subscriptionService from '../services/subscription-service';
+import { formatPrice } from '../utils/price-utils';
+import { formatDate, getNextBillingDate } from '../utils/date-utils';
+import colorPalette from '../constants/color-palette';
+import shadow from '../constants/shadow';
 
 export default function SubscriptionDetailsScreen (
     { navigation, route }: SubscriptionsNavigatorScreenProps<'SubscriptionDetails'>
 ) {
+    const subscriptionId = route.params.subscriptionId;
+    const subscriptionData = useSubscriptionData(subscriptionId);
+
+    if (subscriptionData === null) {
+        console.error(`Subscription with ID ${subscriptionId} not found.`);
+        Alert.alert(
+            'Subscription Not Found',
+            'The requested subscription could not be found.'
+        );
+
+        return navigation.goBack();
+    }
+
+    if (!subscriptionData) {
+        return (
+            <Screen>
+                <Message text='Loading subscription details...' />
+            </Screen>
+        );
+    }
+
     return (
-        <Screen>
-            <Text>Subscription Details Screen</Text>
-            <Text>{route.params.subscriptionId}</Text>
-            <Link screen='SaveSubscription'>Go to Save Subscription Screen</Link>
+        <Screen style={styles.screen} contentContainerStyle={styles.container}>
+            <View style={styles.header}>
+                <CategoryIcon categoryName={subscriptionData.categoryName} size='large' />
+                <Text style={styles.name}>{subscriptionData.name}</Text>
+                <Text style={styles.price}>{formatPrice(subscriptionData.price)} / month</Text>
+            </View>
+
+            <DataList data={{
+                'Category': subscriptionData.categoryName ?? 'Other',
+                'Next Billing Date': formatDate(
+                    getNextBillingDate(subscriptionData['billing_day_of_month'])
+                ),
+                'Added On': formatDate(new Date(subscriptionData.created_at))
+            }} />
+
+            <View style={styles.notes}>
+                <Text style={styles.notesLabel}>Notes</Text>
+                <Text style={styles.notesText}>{subscriptionData.notes}</Text>
+            </View>
+
+            <View style={styles.controls}>
+                <Button title='Edit' />
+                <Button title='Delete' type='danger' />
+            </View>
         </Screen>
     );
+}
+
+const styles = StyleSheet.create({
+    screen: {
+        paddingHorizontal: 20
+    },
+    container: {
+        gap: 20
+    },
+    header: {
+        gap: 10,
+        alignItems: 'center'
+    },
+    name: {
+        color: colorPalette.blackText,
+        fontSize: 30,
+        fontWeight: '800'
+    },
+    price: {
+        color: colorPalette.blackText,
+        fontSize: 20,
+        fontWeight: '600'
+    },
+    notes: {
+        backgroundColor: colorPalette.lightest,
+        boxShadow: [shadow],
+        borderRadius: 25,
+        padding: 20,
+        gap: 10
+    },
+    notesLabel: {
+        fontSize: 18,
+        color: colorPalette.blackText
+    },
+    notesText: {
+        color: colorPalette.text
+    },
+    controls: {
+        flexDirection: 'row',
+        gap: 10
+    }
+});
+
+function useSubscriptionData (subscriptionId: string) {
+    const [
+        subscriptionData,
+        setSubscriptionData
+    ] = useState<SubscriptionData | null>();
+
+    useEffect(() => {
+        const abortController = new AbortController();
+
+        subscriptionService
+            .getById(subscriptionId, abortController)
+            .then(setSubscriptionData)
+            .catch(error => {
+                if (error.message.startsWith('AbortError')) {
+                    console.log('Subscription fetch was aborted.');
+                } else {
+                    Alert.alert(
+                        'Fetch Error',
+                        'Failed to fetch subscription. Please try again later.'
+                    );
+
+                    console.error('Subscription fetch error:', error);
+                }
+            });
+
+        return () => abortController.abort();
+    }, [subscriptionId]);
+
+    return subscriptionData;
 }
