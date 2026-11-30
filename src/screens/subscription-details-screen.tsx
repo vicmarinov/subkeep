@@ -9,6 +9,7 @@ export default function SubscriptionDetailsScreen (
     return (
         <Screen>
             <Text>Subscription Details Screen</Text>
+            <Text>{route.params.subscriptionId}</Text>
             <Link screen='SaveSubscription'>Go to Save Subscription Screen</Link>
         </Screen>
     );

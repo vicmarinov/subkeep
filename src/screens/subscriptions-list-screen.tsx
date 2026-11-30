@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Text, Alert, StyleSheet } from 'react-native';
-import { Link } from '@react-navigation/native';
+import { Alert, StyleSheet } from 'react-native';
 import useCategoryNames from '../contexts/categoryNames/use-category-names';
 import type { SubscriptionsNavigatorScreenProps } from '../types/screen-props';
 import type { Brief as SubscriptionBriefData } from '../types/subscriptions';
@@ -20,21 +19,15 @@ export default function SubscriptionsListScreen (
 
     return (
         <Screen.FlatList
-            header={<>
-                <Text>Subscriptions List Screen</Text>
-                <Link screen='SubscriptionDetails'>Go to Subscription Details Screen</Link>
-                <Link screen='SaveSubscription'>Go to Save Subscription Screen</Link>
-
-                {!categoryNames.isLoading && (
-                    <Chips
-                        data={['All', ...categoryNames.names, 'Other']}
-                        keyExtractor={item => item}
-                        valueExtractor={item => item}
-                        selectedValue={selectedCategoryName}
-                        setSelectedValue={setSelectedCategoryName}
-                    />
-                )}
-            </>}
+            header={!categoryNames.isLoading ? (
+                <Chips
+                    data={['All', ...categoryNames.names, 'Other']}
+                    keyExtractor={item => item}
+                    valueExtractor={item => item}
+                    selectedValue={selectedCategoryName}
+                    setSelectedValue={setSelectedCategoryName}
+                />
+            ) : undefined}
 
             data={subscriptionsData}
             keyExtractor={item => item.id}
@@ -58,7 +51,7 @@ export default function SubscriptionsListScreen (
 
 const styles = StyleSheet.create({
     screen: {
-        paddingHorizontal: 15
+        paddingHorizontal: 20
     },
     subscriptionsContainer: {
         gap: 15

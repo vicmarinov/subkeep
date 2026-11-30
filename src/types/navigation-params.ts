@@ -18,8 +18,9 @@ export type MenuNavigatorParamList = {
 
 export type SubscriptionsNavigatorParamList = {
     SubscriptionsList: undefined;
-    // TODO: Add a type for the subscription details screen params
-    SubscriptionDetails: undefined;
+    SubscriptionDetails: {
+        subscriptionId: string;
+    };
 };
 
 declare global {
