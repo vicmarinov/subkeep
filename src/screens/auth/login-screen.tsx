@@ -1,16 +1,15 @@
 import { useState } from 'react';
-import { Text, View, TextInput, KeyboardAvoidingView, Alert, StyleSheet, Platform } from 'react-native';
+import { Text, View, TextInput, KeyboardAvoidingView, Alert, Platform } from 'react-native';
 import { Link } from '@react-navigation/native';
-import useAuth from '../contexts/auth/use-auth';
+import useAuth from '../../contexts/auth/use-auth';
 import zod from 'zod';
 import { AuthApiError } from '@supabase/supabase-js';
-import authService from '../services/auth-service';
-import type { AuthNavigatorScreenProps } from '../types/screen-props';
-import type { Credentials } from '../types/auth';
-import Screen from '../components/screen';
-import Button from '../components/button';
-import colorPalette from '../constants/color-palette';
-import shadow from '../constants/shadow';
+import authService from '../../services/auth-service';
+import type { AuthNavigatorScreenProps } from '../../types/screen-props';
+import type { Credentials } from '../../types/auth';
+import Screen from '../../components/screen';
+import Button from '../../components/button';
+import styles from './styles';
 
 export default function LoginScreen (
     { navigation, route }: AuthNavigatorScreenProps<'Login'>
@@ -132,61 +131,6 @@ export default function LoginScreen (
         </Screen.NonScrollable>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        paddingHorizontal: 20,
-        gap: 20
-    },
-    heading: {
-        color: colorPalette.blackText,
-        textAlign: 'center',
-        fontSize: 35,
-        fontWeight: 'bold'
-    },
-    text: {
-        color: colorPalette.text,
-        textAlign: 'center',
-        fontSize: 16
-    },
-    link: {
-        color: colorPalette.accent
-    },
-    form: {
-        backgroundColor: colorPalette.lightest,
-        boxShadow: [shadow],
-        padding: 20,
-        borderRadius: 20,
-        gap: 15
-    },
-    field: {
-        gap: 5
-    },
-    label: {
-        color: colorPalette.text,
-        fontSize: 16,
-        fontWeight: '500'
-    },
-    labelWithError: {
-        color: colorPalette.danger
-    },
-    input: {
-        backgroundColor: colorPalette.inputBackground,
-        color: colorPalette.text,
-        fontSize: 18,
-        padding: 15,
-        borderRadius: 15
-    },
-    inputWithError: {
-        color: colorPalette.danger,
-        backgroundColor: colorPalette.dangerBackground,
-        borderColor: colorPalette.danger,
-        borderWidth: 1
-    },
-    errorMessage: {
-        color: colorPalette.danger
-    }
-});
 
 type validateCredentialsReturnType =
     | {
