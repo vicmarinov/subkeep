@@ -1,4 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import useAuth from '../contexts/auth/use-auth';
 import MenuNavigator from './menu-navigator';
 import SaveSubscriptionScreen from '../screens/save-subscription-screen';
 import AuthNavigator from './auth-navigator';
@@ -8,8 +9,8 @@ import colorPalette from '../constants/color-palette';
 const StackNavigator = createNativeStackNavigator<RootNavigatorParamList>();
 
 export default function RootNavigator () {
-    // TODO: Get the authentication state from a context
-    const isAuth = true;
+    const auth = useAuth();
+    const isAuth = !!auth.user;
 
     if (!isAuth) {
         return (

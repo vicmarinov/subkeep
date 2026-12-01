@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 40,
         paddingVertical: 15,
         flexGrow: 1,
-        borderRadius: 25,
+        borderRadius: 15,
         boxShadow: [shadow],
 
         backgroundColor: colorPalette.lightest,
