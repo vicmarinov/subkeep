@@ -26,7 +26,8 @@ export default function SubscriptionDetailsScreen (
             'The requested subscription could not be found.'
         );
 
-        return navigation.goBack();
+        navigation.goBack();
+        return null;
     }
 
     if (!subscriptionData) {
@@ -43,6 +44,27 @@ export default function SubscriptionDetailsScreen (
             subscriptionId
         });
     }
+
+    const handleDelete = () => Alert.alert(
+        'Delete Subscription',
+        'Are you sure you want to delete this subscription?',
+        [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Delete', style: 'destructive', onPress: async () => {
+                try {
+                    await subscriptionService.remove(subscriptionId);
+                    navigation.goBack();
+                } catch (error) {
+                    Alert.alert(
+                        'Delete Error',
+                        'Failed to delete subscription. Please try again later.'
+                    );
+
+                    console.error('Subscription delete error:', error);
+                }
+            }}
+        ]
+    );
 
     return (
         <Screen style={styles.screen} contentContainerStyle={styles.container}>
@@ -67,7 +89,7 @@ export default function SubscriptionDetailsScreen (
 
             <View style={styles.controls}>
                 <Button title='Edit' onPress={handleEdit} />
-                <Button title='Delete' type='danger' />
+                <Button title='Delete' type='danger' onPress={handleDelete} />
             </View>
         </Screen>
     );

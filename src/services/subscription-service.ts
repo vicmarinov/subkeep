@@ -97,11 +97,29 @@ async function update (
     return response.data.id;
 }
 
+async function remove (
+    id: SubscriptionData['id']
+): Promise<SubscriptionData['id']> {
+    const response = await supabase
+        .from('subscriptions')
+        .delete()
+        .eq('id', id)
+        .select('id')
+        .single();
+
+    if (!response.success) {
+        throw response.error;
+    }
+
+    return response.data.id;
+}
+
 const subscriptionService = {
     getAll,
     getById,
     create,
-    update
+    update,
+    remove
 };
 
 export default subscriptionService;
