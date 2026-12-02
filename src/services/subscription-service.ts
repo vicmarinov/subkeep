@@ -1,7 +1,9 @@
 import { supabase } from '../lib/supabase';
 import type {
     Brief as SubscriptionBriefData,
-    WithCategoryName as SubscriptionData
+    WithCategoryName as SubscriptionData,
+    Create as SubscriptionCreateData,
+    Update as SubscriptionUpdateData
 } from '../types/subscriptions';
 
 async function getAll (
@@ -52,17 +54,54 @@ async function getById (
             ...categories ( categoryName:name )
         `)
         .eq('id', id)
-        .abortSignal(abortController.signal);
+        .abortSignal(abortController.signal)
+        .single();
     
     if (!response.success) {
         throw response.error;
     }
 
-    return response.data.at(0) ?? null;
+    return response.data ?? null;
+}
+
+async function create (
+    data: SubscriptionCreateData
+): Promise<SubscriptionData['id']> {
+    const response = await supabase
+        .from('subscriptions')
+        .insert(data)
+        .select('id')
+        .single();
+    
+    if (!response.success) {
+        throw response.error;
+    }
+
+    return response.data.id;
+}
+
+async function update (
+    { id, ...data }: SubscriptionUpdateData & { id: string; }
+): Promise<SubscriptionData['id']> {
+    const response = await supabase
+        .from('subscriptions')
+        .update(data)
+        .eq('id', id)
+        .select('id')
+        .single();
+    
+    if (!response.success) {
+        throw response.error;
+    }
+
+    return response.data.id;
 }
 
 const subscriptionService = {
     getAll,
-    getById
+    getById,
+    create,
+    update
 };
+
 export default subscriptionService;

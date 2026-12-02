@@ -13,6 +13,7 @@ export default function SettingsScreen (
     return (
         <Screen>
             <Text>Settings Screen</Text>
+            <Text>User: {auth.user?.email}</Text>
             <Button title='Log Out' onPress={() => {
                 authService.logOut();
                 auth.clearContext();

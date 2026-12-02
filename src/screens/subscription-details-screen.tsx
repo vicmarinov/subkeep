@@ -37,6 +37,13 @@ export default function SubscriptionDetailsScreen (
         );
     }
 
+    const handleEdit = () => {
+        return navigation.navigate('SaveSubscription', {
+            mode: 'edit',
+            subscriptionId
+        });
+    }
+
     return (
         <Screen style={styles.screen} contentContainerStyle={styles.container}>
             <View style={styles.header}>
@@ -59,7 +66,7 @@ export default function SubscriptionDetailsScreen (
             </View>
 
             <View style={styles.controls}>
-                <Button title='Edit' />
+                <Button title='Edit' onPress={handleEdit} />
                 <Button title='Delete' type='danger' />
             </View>
         </Screen>

@@ -20,6 +20,7 @@ export type Database = {
           id: number
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -43,6 +44,7 @@ export type Database = {
           price: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           billing_day_of_month: number
           category_id?: number | null
@@ -51,7 +53,7 @@ export type Database = {
           name: string
           notes?: string | null
           price: number
-          user_id: string
+          user_id?: string
         }
         Update: {
           billing_day_of_month?: number

@@ -5,7 +5,8 @@ import Icon from './icon';
 export default function AddSubscriptionButton () {
     const navigation = useNavigation();
 
-    const handlePress = () => navigation.navigate('SaveSubscription');
+    const handlePress = () => navigation
+        .navigate('SaveSubscription', { mode: 'create' });
 
     return (
         <Pressable onPress={handlePress}>

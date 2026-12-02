@@ -2,7 +2,9 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 
 export type RootNavigatorParamList = {
     MenuNavigator: NavigatorScreenParams<MenuNavigatorParamList>;
-    SaveSubscription: undefined;
+    SaveSubscription:
+        | { mode: 'create'; }
+        | { mode: 'edit'; subscriptionId: string; };
 };
 
 export type AuthNavigatorParamList = {
