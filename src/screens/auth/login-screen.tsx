@@ -1,20 +1,22 @@
 import { useState } from 'react';
-import { Text, View, TextInput, KeyboardAvoidingView, Alert, Platform } from 'react-native';
+import { Text, View, KeyboardAvoidingView, Alert, Platform } from 'react-native';
 import { Link } from '@react-navigation/native';
 import useAuth from '../../contexts/auth/use-auth';
 import zod from 'zod';
 import { AuthApiError } from '@supabase/supabase-js';
 import authService from '../../services/auth-service';
 import type { AuthNavigatorScreenProps } from '../../types/screen-props';
-import type { Credentials } from '../../types/auth';
+import type { LoginCredentials } from '../../types/auth';
 import Screen from '../../components/screen';
+import InputField from '../../components/input-field';
 import Button from '../../components/button';
 import styles from './styles';
 
 export default function LoginScreen (
     { navigation, route }: AuthNavigatorScreenProps<'Login'>
 ) {
-    const [credentials, setCredentials] = useState<Credentials>({
+    const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+    const [credentials, setCredentials] = useState<LoginCredentials>({
         email: '',
         password: ''
     });
@@ -22,22 +24,31 @@ export default function LoginScreen (
     const [
         errorMessages,
         setErrorMessages
-    ] = useState<Partial<Record<keyof Credentials, string>>>({});
+    ] = useState<Partial<Record<keyof LoginCredentials, string>>>({});
 
     const auth = useAuth();
 
     const handleSubmit = async () => {
-        const result = validateCredentials(credentials);
+        if (isSubmitting) {
+            return;
+        }
+        
+        const {
+            success,
+            data,
+            errorMessages
+        } = validateCredentials(credentials);
 
-        if (!result.success) {
-            setErrorMessages(result.errorMessages);
+        if (!success) {
+            setErrorMessages(errorMessages);
             return;
         }
 
+        setIsSubmitting(true);
         setErrorMessages({});
 
         try {
-            const user = await authService.logIn(credentials);
+            const user = await authService.logIn(data);
             auth.setUser(user);
         } catch (error) {
             if (error instanceof AuthApiError) {
@@ -47,11 +58,19 @@ export default function LoginScreen (
             }
 
             console.error('Login error:', error);
+        } finally {
+            setIsSubmitting(false);
         }
     }
 
+    const commonTextFieldProps = {
+        formData: credentials,
+        setFormData: setCredentials,
+        errorMessages: errorMessages
+    };
+
     return (
-        <Screen.NonScrollable>
+        <Screen>
             <KeyboardAvoidingView
                 style={styles.container}
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -62,98 +81,65 @@ export default function LoginScreen (
                 </View>
 
                 <View style={styles.form}>
-                    <View style={styles.field}>
-                        <Text style={[
-                            styles.label,
-                            errorMessages.email && styles.labelWithError
-                        ]}>
-                            Email Address
-                        </Text>
-                        <TextInput
-                            style={[
-                                styles.input,
-                                errorMessages.email && styles.inputWithError
-                            ]}
-                            keyboardType='email-address'
-                            autoCapitalize='none'
-                            autoCorrect={false}
-                            value={credentials.email}
-                            onChangeText={
-                                email => setCredentials(
-                                    credentials => ({ ...credentials, email })
-                                )
-                            }
-                        />
-                        {errorMessages.email && (
-                            <Text style={styles.errorMessage}>
-                                {errorMessages.email}
-                            </Text>
-                        )}
-                    </View>
-                    <View style={styles.field}>
-                        <Text style={[
-                            styles.label,
-                            errorMessages.password && styles.labelWithError
-                        ]}>
-                            Password
-                        </Text>
-                        <TextInput
-                            style={[
-                                styles.input,
-                                errorMessages.password && styles.inputWithError
-                            ]}
-                            
-                            secureTextEntry={true}
-                            textContentType='password'
-                            autoComplete='password'
-                            autoCapitalize='none'
-                            autoCorrect={false}
+                    <InputField
+                        name='email'
+                        label='Email Address'
+                        {...commonTextFieldProps}
+                        textContentType='emailAddress'
+                        keyboardType='email-address'
+                        autoCapitalize='none'
+                        autoCorrect={false}
+                    />
+                    <InputField
+                        name='password'
+                        label='Password'
+                        onSubmitEditing={handleSubmit}
+                        {...commonTextFieldProps}
+                        secureTextEntry={true}
+                        textContentType='password'
+                        autoComplete='password'
+                        autoCapitalize='none'
+                        autoCorrect={false}
+                    />
 
-                            value={credentials.password}
-                            onChangeText={
-                                password => setCredentials(
-                                    credentials => ({ ...credentials, password })
-                                )
-                            }
-                            onSubmitEditing={handleSubmit}
-                        />
-                        {errorMessages.password && (
-                            <Text style={styles.errorMessage}>
-                                {errorMessages.password}
-                            </Text>
-                        )}
-                    </View>
-                    <Button title='Log In' type='active' onPress={handleSubmit} />
+                    <Button
+                        title='Log In'
+                        type='active'
+                        onPress={handleSubmit}
+                        disabled={isSubmitting}
+                    />
                 </View>
 
                 <Text style={styles.text}>Don't have an account? <Link screen='Signup' style={styles.link}>Create an account</Link></Text>
             </KeyboardAvoidingView>
-        </Screen.NonScrollable>
+        </Screen>
     );
 }
 
-type validateCredentialsReturnType =
+const credentialsSchema = zod.object({
+    email: zod
+        .email('Please enter a valid email address.'),
+    password: zod
+        .string()
+        .nonempty('Password is required.')
+        .min(6, 'Password must be at least 6 characters long.')
+});
+
+type ValidateCredentialsReturnType =
     | {
         success: true;
-        data: Credentials;
+        data: LoginCredentials;
+        errorMessages: null;
     }
     | {
         success: false;
-        errorMessages: Record<keyof Credentials, string>
+        data: null;
+        errorMessages: Record<keyof LoginCredentials, string>
     };
 
 function validateCredentials (
-    credentials: Credentials
-): validateCredentialsReturnType {
-    const credentialsSchema = zod.object({
-        email: zod
-            .email('Please enter a valid email address.'),
-        password: zod
-            .string()
-            .nonempty('Password is required.')
-            .min(6, 'Password must be at least 6 characters long.')
-    });
-
+    credentials: LoginCredentials
+): ValidateCredentialsReturnType {
     const {
         success,
         data,
@@ -161,7 +147,7 @@ function validateCredentials (
     } = credentialsSchema.safeParse(credentials);
 
     if (success) {
-        return { success, data };
+        return { success, data, errorMessages: null };
     }
 
     const errorMessages = Object.fromEntries(
@@ -170,7 +156,7 @@ function validateCredentials (
                 fieldName,
                 fieldErrors.join(' ')
             ])
-    ) as Record<keyof Credentials, string>;
+    ) as Record<keyof LoginCredentials, string>;
 
-    return { success, errorMessages };
+    return { success, data: null, errorMessages };
 }

@@ -1,6 +1,11 @@
 import type { User as SupabaseUserData } from '@supabase/supabase-js';
 
-export type Credentials = {
+export type SignupData = LoginCredentials & {
+    fullName: string;
+    repeatPassword: string;
+};
+
+export type LoginCredentials = {
     email: string;
     password: string;
 };

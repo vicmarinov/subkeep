@@ -27,33 +27,6 @@ const styles = StyleSheet.create({
         padding: 20,
         borderRadius: 20,
         gap: 15
-    },
-    field: {
-        gap: 5
-    },
-    label: {
-        color: colorPalette.text,
-        fontSize: 16,
-        fontWeight: '500'
-    },
-    labelWithError: {
-        color: colorPalette.danger
-    },
-    input: {
-        backgroundColor: colorPalette.inputBackground,
-        color: colorPalette.text,
-        fontSize: 18,
-        padding: 15,
-        borderRadius: 15
-    },
-    inputWithError: {
-        color: colorPalette.danger,
-        backgroundColor: colorPalette.dangerBackground,
-        borderColor: colorPalette.danger,
-        borderWidth: 1
-    },
-    errorMessage: {
-        color: colorPalette.danger
     }
 });
 

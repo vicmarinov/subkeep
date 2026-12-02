@@ -1,11 +1,17 @@
 import { supabase } from '../lib/supabase';
-import type { User, Credentials } from '../types/auth';
+import type { User, SignupData, LoginCredentials } from '../types/auth';
 
 async function signUp (
-    { email, password }: Credentials
+    { email, password, fullName }: SignupData
 ): Promise<User> {
     const response = await supabase.auth
-        .signUp({ email, password });
+        .signUp({
+            email,
+            password,
+            options: {
+                data: { full_name: fullName }
+            }
+        });
     
     if (response.error) {
         throw response.error;
@@ -19,7 +25,7 @@ async function signUp (
 }
 
 async function logIn (
-    { email, password }: Credentials
+    { email, password }: LoginCredentials
 ): Promise<User> {
     const response = await supabase.auth
         .signInWithPassword({ email, password });
