@@ -82,16 +82,17 @@ function useSubscriptionsData (
             .getAll(abortController, filter)
             .then(setSubscriptionsData)
             .catch(error => {
-                if (error.message.startsWith('AbortError')) {
+                if (abortController.signal.aborted) {
                     console.log('Subscriptions fetch was aborted.');
-                } else {
-                    Alert.alert(
-                        'Fetch Error',
-                        'Failed to fetch subscriptions. Please try again later.'
-                    );
-
-                    console.error('Subscriptions fetch error:', error);
+                    return;
                 }
+
+                Alert.alert(
+                    'Fetch Error',
+                    'Failed to fetch subscriptions. Please try again later.'
+                );
+
+                console.error('Subscriptions fetch error:', error);
             });
 
         return () => abortController.abort();

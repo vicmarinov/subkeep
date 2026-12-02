@@ -127,16 +127,17 @@ function useSubscriptionData (subscriptionId: string) {
             .getById(subscriptionId, abortController)
             .then(setSubscriptionData)
             .catch(error => {
-                if (error.message.startsWith('AbortError')) {
+                if (abortController.signal.aborted) {
                     console.log('Subscription fetch was aborted.');
-                } else {
-                    Alert.alert(
-                        'Fetch Error',
-                        'Failed to fetch subscription. Please try again later.'
-                    );
-
-                    console.error('Subscription fetch error:', error);
+                    return;
                 }
+
+                Alert.alert(
+                    'Fetch Error',
+                    'Failed to fetch subscription. Please try again later.'
+                );
+
+                console.error('Subscription fetch error:', error);
             });
 
         return () => abortController.abort();

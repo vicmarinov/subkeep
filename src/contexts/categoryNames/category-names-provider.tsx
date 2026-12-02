@@ -19,16 +19,17 @@ export default function CategoryNamesProvider (
         categoryService.getAllNames(abortController)
             .then(names => setContextValue({ isLoading: false, names }))
             .catch(error => {
-                if (error.message.startsWith('AbortError')) {
+                if (abortController.signal.aborted) {
                     console.log('Category names fetch was aborted.');
-                } else {
-                    Alert.alert(
-                        'Fetch Error',
-                        'Failed to fetch category names. Please try again later.'
-                    );
-
-                    console.error('Category names fetch error:', error);
+                    return;
                 }
+                
+                Alert.alert(
+                    'Fetch Error',
+                    'Failed to fetch category names. Please try again later.'
+                );
+
+                console.error('Category names fetch error:', error);
             });
         
         return () => abortController.abort();
