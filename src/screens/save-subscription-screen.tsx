@@ -31,7 +31,7 @@ export default function SaveSubscriptionScreen (
             title: mode === 'create'
                 ? 'Add Subscription'
             : mode === 'edit'
-                ? 'Save Changes'
+                ? 'Edit Subscription'
                 : 'Save Subscription'
         });
     
@@ -183,7 +183,7 @@ export default function SaveSubscriptionScreen (
                             mode === 'create'
                                 ? 'Add Subscription'
                             : mode === 'edit'
-                                ? 'Edit Subscription'
+                                ? 'Save Changes'
                                 : 'Save Subscription'
                         }
                         type='active'
