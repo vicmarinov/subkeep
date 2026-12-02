@@ -134,7 +134,7 @@ type ValidateCredentialsReturnType =
     | {
         success: false;
         data: null;
-        errorMessages: Record<keyof LoginCredentials, string>
+        errorMessages: Partial<Record<keyof LoginCredentials, string>>
     };
 
 function validateCredentials (
@@ -156,7 +156,7 @@ function validateCredentials (
                 fieldName,
                 fieldErrors.join(' ')
             ])
-    ) as Record<keyof LoginCredentials, string>;
+    ) as Partial<Record<keyof LoginCredentials, string>>;
 
     return { success, data: null, errorMessages };
 }

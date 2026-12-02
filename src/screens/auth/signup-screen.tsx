@@ -164,7 +164,7 @@ type ValidateSignupDataReturnType =
     | {
         success: false;
         data: null;
-        errorMessages: Record<keyof SignupData, string>
+        errorMessages: Partial<Record<keyof SignupData, string>>
     };
 
 function validateSignupData (
@@ -186,7 +186,7 @@ function validateSignupData (
                 fieldName,
                 fieldErrors.join(' ')
             ])
-    ) as Record<keyof SignupData, string>;
+    ) as Partial<Record<keyof SignupData, string>>;
 
     return { success, data: null, errorMessages };
 }
