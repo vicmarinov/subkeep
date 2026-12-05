@@ -64,6 +64,38 @@ async function getById (
     return response.data ?? null;
 }
 
+async function getTotalCount (
+    abortController: AbortController
+): Promise<number> {
+    const response = await supabase
+        .from('subscriptions')
+        .select('count()')
+        .abortSignal(abortController.signal)
+        .single();
+
+    if (!response.success) {
+        throw response.error;
+    }
+
+    return response.data.count;
+}
+
+async function getTotalPrice (
+    abortController: AbortController
+): Promise<number> {
+    const response = await supabase
+        .from('subscriptions')
+        .select('price.sum()')
+        .abortSignal(abortController.signal)
+        .single();
+    
+    if (!response.success) {
+        throw response.error;
+    }
+
+    return response.data.sum ?? 0;
+}
+
 async function create (
     data: SubscriptionCreateData
 ): Promise<SubscriptionData['id']> {
@@ -117,6 +149,8 @@ async function remove (
 const subscriptionService = {
     getAll,
     getById,
+    getTotalCount,
+    getTotalPrice,
     create,
     update,
     remove
