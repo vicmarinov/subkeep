@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { Alert, StyleSheet } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import useCategories from '../contexts/categories/use-categories';
 import type { SubscriptionsNavigatorScreenProps } from '../types/screen-props';
 import type { Brief as SubscriptionBriefData } from '../types/subscriptions';
@@ -74,37 +75,39 @@ function useSubscriptionsData (
         setSubscriptionsData
     ] = useState<SubscriptionBriefData[]>();
 
-    useEffect(() => {
-        const filter = {
-            categoryName:
-                selectedCategoryName === 'All'
-                    ? undefined
-                : selectedCategoryName === 'Other'
-                    ? null
-                    : selectedCategoryName
-        };
-
-        const abortController = new AbortController();
-
-        subscriptionService
-            .getAll(abortController, filter)
-            .then(setSubscriptionsData)
-            .catch(error => {
-                if (abortController.signal.aborted) {
-                    console.log('Subscriptions fetch was aborted.');
-                    return;
-                }
-
-                Alert.alert(
-                    'Fetch Error',
-                    'Failed to fetch subscriptions. Please try again later.'
-                );
-
-                console.error('Subscriptions fetch error:', error);
-            });
-
-        return () => abortController.abort();
-    }, [selectedCategoryName]);
+    useFocusEffect(
+        useCallback(() => {
+            const filter = {
+                categoryName:
+                    selectedCategoryName === 'All'
+                        ? undefined
+                    : selectedCategoryName === 'Other'
+                        ? null
+                        : selectedCategoryName
+            };
+    
+            const abortController = new AbortController();
+    
+            subscriptionService
+                .getAll(abortController, filter)
+                .then(setSubscriptionsData)
+                .catch(error => {
+                    if (abortController.signal.aborted) {
+                        console.log('Subscriptions fetch was aborted.');
+                        return;
+                    }
+    
+                    Alert.alert(
+                        'Fetch Error',
+                        'Failed to fetch subscriptions. Please try again later.'
+                    );
+    
+                    console.error('Subscriptions fetch error:', error);
+                });
+    
+            return () => abortController.abort();
+        }, [selectedCategoryName])
+    );
 
     return subscriptionsData;
 }

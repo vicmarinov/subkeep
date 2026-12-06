@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { Text, View, Alert, StyleSheet, type LayoutChangeEvent } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { DonutChart } from "react-native-chart-kit/v2";
 import subscriptionService from '../services/subscription-service';
 import categoryService from '../services/category-service';
@@ -110,39 +111,41 @@ type Statistics = {
 function useStatistics () {
     const [statistics, setStatistics] = useState<Statistics>();
 
-    useEffect(() => {
-        const abortController = new AbortController();
+    useFocusEffect(
+        useCallback(() => {
+            const abortController = new AbortController();
 
-        Promise
-            .all([
-                subscriptionService.getTotalCount(abortController),
-                subscriptionService.getTotalPrice(abortController),
-                categoryService.getSpendings(abortController)
-            ])
-            .then(([totalSubscriptions, monthlyTotalPrice, spendingsByCategory]) => {
-                setStatistics({
-                    totalSubscriptions,
-                    monthlyTotalPrice,
-                    yearlyTotalPrice: monthlyTotalPrice * 12,
-                    spendingsByCategory
+            Promise
+                .all([
+                    subscriptionService.getTotalCount(abortController),
+                    subscriptionService.getTotalPrice(abortController),
+                    categoryService.getSpendings(abortController)
+                ])
+                .then(([totalSubscriptions, monthlyTotalPrice, spendingsByCategory]) => {
+                    setStatistics({
+                        totalSubscriptions,
+                        monthlyTotalPrice,
+                        yearlyTotalPrice: monthlyTotalPrice * 12,
+                        spendingsByCategory
+                    });
+                })
+                .catch(error => {
+                    if (abortController.signal.aborted) {
+                        console.log('Statistics fetch was aborted.');
+                        return;
+                    }
+
+                    Alert.alert(
+                        'Fetch Error',
+                        'Failed to fetch statistics. Please try again later.'
+                    );
+
+                    console.error('Statistics fetch error:', error);
                 });
-            })
-            .catch(error => {
-                if (abortController.signal.aborted) {
-                    console.log('Statistics fetch was aborted.');
-                    return;
-                }
 
-                Alert.alert(
-                    'Fetch Error',
-                    'Failed to fetch statistics. Please try again later.'
-                );
-
-                console.error('Statistics fetch error:', error);
-            });
-
-        return () => abortController.abort();
-    }, []);
+            return () => abortController.abort();
+        }, [])
+    );
 
     return statistics;
 }

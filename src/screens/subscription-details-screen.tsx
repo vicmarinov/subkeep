@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { Text, View, Alert, StyleSheet } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import useSettings from '../contexts/settings/use-settings';
 import type { SubscriptionsNavigatorScreenProps } from '../types/screen-props';
 import Screen from '../components/screen';
@@ -149,28 +150,29 @@ function useSubscriptionData (subscriptionId: string) {
         setSubscriptionData
     ] = useState<SubscriptionData | null>();
 
-    useEffect(() => {
-        const abortController = new AbortController();
+    useFocusEffect(
+        useCallback(() => {
+            const abortController = new AbortController();
 
-        subscriptionService
-            .getById(subscriptionId, abortController)
-            .then(setSubscriptionData)
-            .catch(error => {
-                if (abortController.signal.aborted) {
-                    console.log('Subscription fetch was aborted.');
-                    return;
-                }
+            subscriptionService
+                .getById(subscriptionId, abortController)
+                .then(setSubscriptionData)
+                .catch(error => {
+                    if (abortController.signal.aborted) {
+                        console.log('Subscription fetch was aborted.');
+                        return;
+                    }
 
-                Alert.alert(
-                    'Fetch Error',
-                    'Failed to fetch subscription. Please try again later.'
-                );
+                    Alert.alert(
+                        'Fetch Error',
+                        'Failed to fetch subscription. Please try again later.'
+                    );
 
-                console.error('Subscription fetch error:', error);
-            });
-
-        return () => abortController.abort();
-    }, [subscriptionId]);
+                    console.error('Subscription fetch error:', error);
+                });
+            return () => abortController.abort();
+        }, [subscriptionId])
+    );
 
     return subscriptionData;
 }
