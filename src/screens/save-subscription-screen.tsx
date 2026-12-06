@@ -4,6 +4,7 @@ import zod from 'zod';
 import type { RootNavigatorScreenProps } from '../types/screen-props';
 import type { Create as SubscriptionCreateData } from '../types/subscriptions';
 import subscriptionService from '../services/subscription-service';
+import billingReminderService from '../services/billing-reminder-service';
 import Screen from '../components/screen';
 import InputField from '../components/input-field';
 import Message from '../components/message';
@@ -126,11 +127,19 @@ export default function SaveSubscriptionScreen (
         setErrorMessages({})
 
         try {
+            let savedSubscriptionId = subscriptionId;
+
             if (mode === 'edit' && subscriptionId !== null) {
                 await subscriptionService.update({ ...data, id: subscriptionId });
             } else {
-                await subscriptionService.create(data);
+                savedSubscriptionId = await subscriptionService.create(data);
             }
+
+            await billingReminderService.schedule(
+                savedSubscriptionId!,
+                data.name,
+                data.billing_day_of_month
+            );
 
             navigation.goBack();
         } catch (error) {

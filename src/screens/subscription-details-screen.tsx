@@ -8,6 +8,7 @@ import DataList from '../components/data-list';
 import Button from '../components/button';
 import type { WithCategoryName as SubscriptionData } from '../types/subscriptions';
 import subscriptionService from '../services/subscription-service';
+import billingReminderService from '../services/billing-reminder-service';
 import { formatPrice } from '../utils/price-utils';
 import { formatDate, getNextBillingDate } from '../utils/date-utils';
 import colorPalette from '../constants/color-palette';
@@ -53,6 +54,7 @@ export default function SubscriptionDetailsScreen (
             { text: 'Delete', style: 'destructive', onPress: async () => {
                 try {
                     await subscriptionService.remove(subscriptionId);
+                    await billingReminderService.cancel(subscriptionId);
                     navigation.goBack();
                 } catch (error) {
                     Alert.alert(
