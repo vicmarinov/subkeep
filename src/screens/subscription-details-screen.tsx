@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Text, View, Alert, StyleSheet } from 'react-native';
+import useSettings from '../contexts/settings/use-settings';
 import type { SubscriptionsNavigatorScreenProps } from '../types/screen-props';
 import Screen from '../components/screen';
 import Message from '../components/message';
@@ -9,7 +10,7 @@ import Button from '../components/button';
 import type { WithCategoryName as SubscriptionData } from '../types/subscriptions';
 import subscriptionService from '../services/subscription-service';
 import billingReminderService from '../services/billing-reminder-service';
-import { formatPrice } from '../utils/price-utils';
+import { formatMoney } from '../utils/money-utils';
 import { formatDate, getNextBillingDate } from '../utils/date-utils';
 import colorPalette from '../constants/color-palette';
 import shadow from '../constants/shadow';
@@ -19,6 +20,8 @@ export default function SubscriptionDetailsScreen (
 ) {
     const subscriptionId = route.params.subscriptionId;
     const subscriptionData = useSubscriptionData(subscriptionId);
+
+    const { settings } = useSettings();
 
     if (subscriptionData === null) {
         console.error(`Subscription with ID ${subscriptionId} not found.`);
@@ -73,7 +76,9 @@ export default function SubscriptionDetailsScreen (
             <View style={styles.header}>
                 <CategoryIcon categoryName={subscriptionData.categoryName} size='large' />
                 <Text style={styles.name}>{subscriptionData.name}</Text>
-                <Text style={styles.price}>{formatPrice(subscriptionData.price)} / month</Text>
+                <Text style={styles.price}>{
+                    formatMoney(subscriptionData.price, settings.currency)} / month
+                </Text>
             </View>
 
             <DataList data={{

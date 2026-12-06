@@ -4,6 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import RootNavigator from './navigation/root-navigator';
 import AuthContextProvider from './contexts/auth/auth-provider';
+import SettingsProvider from './contexts/settings/settings-provider';
 import CategoryNamesProvider from './contexts/categoryNames/category-names-provider';
 import * as Notifications from 'expo-notifications';
 
@@ -33,11 +34,13 @@ export default function App () {
             <StatusBar />
 
             <AuthContextProvider>
-                <CategoryNamesProvider>
-                    <NavigationContainer >
-                        <RootNavigator />
-                    </NavigationContainer>
-                </CategoryNamesProvider>
+                <SettingsProvider>
+                    <CategoryNamesProvider>
+                        <NavigationContainer >
+                            <RootNavigator />
+                        </NavigationContainer>
+                    </CategoryNamesProvider>
+                </SettingsProvider>
             </AuthContextProvider>
         </SafeAreaProvider>
     );

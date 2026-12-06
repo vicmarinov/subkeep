@@ -1,8 +1,9 @@
 import { Text, Pressable, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import useSettings from '../contexts/settings/use-settings';
 import type { Brief as SubscriptionBriefData } from '../types/subscriptions';
 import CategoryIcon from './category-icon';
-import { formatPrice } from '../utils/price-utils';
+import { formatMoney } from '../utils/money-utils';
 import colorPalette from '../constants/color-palette';
 import shadow from '../constants/shadow';
 
@@ -10,6 +11,7 @@ export default function SubscriptionCard (
     { data }: { data: SubscriptionBriefData; }
 ) {
     const navigation = useNavigation();
+    const { settings } = useSettings();
     
     const handleCardPress = () => navigation.navigate('SubscriptionDetails', {
         subscriptionId: data.id
@@ -19,7 +21,9 @@ export default function SubscriptionCard (
         <Pressable style={styles.card} onPress={handleCardPress}>
             <CategoryIcon categoryName={data.categoryName} />
             <Text style={[styles.text, styles.name]}>{data.name}</Text>
-            <Text style={styles.text}>{formatPrice(data.price)}</Text>
+            <Text style={styles.text}>{
+                formatMoney(data.price, settings.currency)
+            }</Text>
         </Pressable>
     );
 }

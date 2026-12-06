@@ -1,5 +1,6 @@
 import { Text, View, StyleSheet } from 'react-native';
-import { formatPrice } from '../utils/price-utils';
+import useSettings from '../contexts/settings/use-settings';
+import { formatMoney } from '../utils/money-utils';
 import colorPalette from '../constants/color-palette';
 import shadow from '../constants/shadow';
 
@@ -14,11 +15,15 @@ export default function StatisticCard ({
     value,
     valueType = 'number'
 }: StatisticCardProps) {
+    const { settings } = useSettings();
+
     return (
         <View style={styles.card}>
             <Text style={styles.label}>{label}</Text>
             <Text style={styles.value}>{
-                valueType === 'money' ? formatPrice(value) : value
+                valueType === 'money'
+                    ? formatMoney(value, settings.currency)
+                    : value
             }</Text>
         </View>
     );

@@ -23,6 +23,7 @@
     "update-types": "set -a; [ -f .env ] && source .env; [ -f .env.local ] && source .env.local; set +a; supabase gen types typescript --project-id \"$SUPABASE_PROJECT_ID\" > src/types/database.types.ts"
   },
   "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-vector-icons/get-image": "^14.0.0",
     "@react-native-vector-icons/material-icons": "^14.0.0",
     "@react-navigation/bottom-tabs": "7.22.0",
