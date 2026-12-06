@@ -5,7 +5,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import RootNavigator from './navigation/root-navigator';
 import AuthContextProvider from './contexts/auth/auth-provider';
 import SettingsProvider from './contexts/settings/settings-provider';
-import CategoryNamesProvider from './contexts/categoryNames/category-names-provider';
+import CategoriesProvider from './contexts/categories/categories-provider';
 import * as Notifications from 'expo-notifications';
 
 Notifications.setNotificationHandler({
@@ -35,11 +35,11 @@ export default function App () {
 
             <AuthContextProvider>
                 <SettingsProvider>
-                    <CategoryNamesProvider>
+                    <CategoriesProvider>
                         <NavigationContainer >
                             <RootNavigator />
                         </NavigationContainer>
-                    </CategoryNamesProvider>
+                    </CategoriesProvider>
                 </SettingsProvider>
             </AuthContextProvider>
         </SafeAreaProvider>

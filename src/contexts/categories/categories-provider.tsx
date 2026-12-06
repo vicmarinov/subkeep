@@ -1,43 +1,43 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import CategoryNamesContext, { type CategoryNamesContextType } from './category-names-context';
+import CategoriesContext, { type CategoriesContextType } from './categories-context';
 import categoryService from '../../services/category-service';
 import { Alert } from 'react-native';
 
-export default function CategoryNamesProvider (
+export default function CategoriesProvider (
     { children }: { children: ReactNode; }
 ) {
     const [
         contextValue,
         setContextValue
-    ] = useState<Exclude<CategoryNamesContextType, undefined>>({
+    ] = useState<Exclude<CategoriesContextType, undefined>>({
         isLoading: true
     });
 
     useEffect(() => {
         const abortController = new AbortController();
 
-        categoryService.getAllNames(abortController)
-            .then(names => setContextValue({ isLoading: false, names }))
+        categoryService.getAll(abortController)
+            .then(categories => setContextValue({ isLoading: false, categories }))
             .catch(error => {
                 if (abortController.signal.aborted) {
-                    console.log('Category names fetch was aborted.');
+                    console.log('Categories fetch was aborted.');
                     return;
                 }
                 
                 Alert.alert(
                     'Fetch Error',
-                    'Failed to fetch category names. Please try again later.'
+                    'Failed to fetch categories. Please try again later.'
                 );
 
-                console.error('Category names fetch error:', error);
+                console.error('Categories fetch error:', error);
             });
         
         return () => abortController.abort();
     }, []);
 
     return (
-        <CategoryNamesContext.Provider value={contextValue}>
+        <CategoriesContext.Provider value={contextValue}>
             {children}
-        </CategoryNamesContext.Provider>
+        </CategoriesContext.Provider>
     );
 }

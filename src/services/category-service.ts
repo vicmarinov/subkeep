@@ -1,12 +1,12 @@
 import { supabase } from '../lib/supabase';
-import type { Name as CategoryName, CategorySpendings } from '../types/categories';
+import type { Data as CategoryData, CategorySpendings } from '../types/categories';
 
-async function getAllNames (
+async function getAll (
     abortController: AbortController
-): Promise<CategoryName[]> {
+): Promise<CategoryData[]> {
     const response = await supabase
         .from('categories')
-        .select('name')
+        .select()
         .order('name')
         .abortSignal(abortController.signal);
     
@@ -14,7 +14,7 @@ async function getAllNames (
         throw response.error;
     }
 
-    return response.data.map(({ name }) => name);
+    return response.data;
 }
 
 async function getSpendings (
@@ -39,7 +39,7 @@ async function getSpendings (
 }
 
 const categoryService = {
-    getAllNames,
+    getAll,
     getSpendings
 };
 
