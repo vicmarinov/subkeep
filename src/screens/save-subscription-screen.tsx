@@ -1,8 +1,10 @@
 import { useState, useEffect, useLayoutEffect } from 'react';
 import { View, KeyboardAvoidingView, StyleSheet, Alert, Platform } from 'react-native';
 import zod from 'zod';
+import useCategories from '../contexts/categories/use-categories';
 import type { RootNavigatorScreenProps } from '../types/screen-props';
 import type { Create as SubscriptionCreateData } from '../types/subscriptions';
+import type { Data as CategoryData } from '../types/categories';
 import subscriptionService from '../services/subscription-service';
 import billingReminderService from '../services/billing-reminder-service';
 import Screen from '../components/screen';
@@ -14,6 +16,7 @@ import shadow from '../constants/shadow';
 
 type SaveFormData = {
     name: string;
+    categoryName: string;
     price: string;
     billingDayOfMonth: string;
     notes: string;
@@ -26,6 +29,8 @@ export default function SaveSubscriptionScreen (
     const subscriptionId = mode === 'edit'
         ? route.params.subscriptionId
         : null;
+    
+    const { categories, isLoading: categoriesAreLoading } = useCategories();
     
     useLayoutEffect(() => {
         navigation.setOptions({
@@ -43,6 +48,7 @@ export default function SaveSubscriptionScreen (
 
     const [subscriptionData, setSubscriptionData] = useState<SaveFormData>({
         name: '',
+        categoryName: 'Other',
         price: '',
         billingDayOfMonth: '',
         notes: ''
@@ -69,6 +75,7 @@ export default function SaveSubscriptionScreen (
 
                 setSubscriptionData({
                     name: data.name,
+                    categoryName: data.categoryName ?? 'Other',
                     price: String(data.price),
                     billingDayOfMonth: String(data.billing_day_of_month),
                     notes: data.notes ?? ''
@@ -99,7 +106,7 @@ export default function SaveSubscriptionScreen (
         setErrorMessages
     ] = useState<Partial<Record<keyof SaveFormData, string>>>({});
 
-    if (!isLoaded) {
+    if (!isLoaded || categoriesAreLoading) {
         return (
             <Screen>
                 <Message text={`Loading ${mode} form...`} />
@@ -116,7 +123,7 @@ export default function SaveSubscriptionScreen (
             success,
             data,
             errorMessages
-        } = validateSaveFormData(subscriptionData);
+        } = validateSaveFormData(subscriptionData, categories);
 
         if (!success) {
             setErrorMessages(errorMessages);
@@ -166,6 +173,14 @@ export default function SaveSubscriptionScreen (
                     <InputField
                         name='name'
                         label='Service Name'
+                        {...commonInputFieldProps}
+                    />
+                    <InputField.Chips
+                        name='categoryName'
+                        label='Category'
+                        chipsData={[{ name: 'Other', id: null }, ...categories]}
+                        keyExtractor={category => String(category.id)}
+                        valueExtractor={category => category.name}
                         {...commonInputFieldProps}
                     />
                     <InputField
@@ -218,11 +233,13 @@ const styles = StyleSheet.create({
     }
 });
 
-const saveFormSchema = zod.object({
+const createSaveFormSchema = (categories: CategoryData[]) => zod.object({
     name: zod
         .string()
         .trim()
         .nonempty('Name is required.'),
+    categoryName: zod
+        .string(),
     price: zod
         .string()
         .trim()
@@ -253,6 +270,12 @@ const saveFormSchema = zod.object({
 }).transform(({ billingDayOfMonth, ...restData }) => ({
     billing_day_of_month: billingDayOfMonth,
     ...restData
+})).transform(({ categoryName, ...restData }) => ({
+    category_id: categoryName === 'Other'
+        ? null
+        : categories
+            .find(category => category.name === categoryName)?.id,
+    ...restData
 }));
 
 type ValidateSaveFormDataReturnType =
@@ -267,7 +290,12 @@ type ValidateSaveFormDataReturnType =
         errorMessages: Partial<Record<keyof SaveFormData, string>>
     };
 
-function validateSaveFormData (saveFormData: SaveFormData): ValidateSaveFormDataReturnType {
+function validateSaveFormData (
+    saveFormData: SaveFormData,
+    categories: CategoryData[]
+): ValidateSaveFormDataReturnType {
+    const saveFormSchema = createSaveFormSchema(categories);
+
     const {
         success,
         data,

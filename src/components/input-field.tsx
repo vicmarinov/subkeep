@@ -1,8 +1,15 @@
 import { type Dispatch, type SetStateAction } from 'react';
 import { Text, View, TextInput, type TextInputProps, StyleSheet } from 'react-native';
+import Chips, { type ChipsProps } from './chips';
 import colorPalette from '../constants/color-palette';
 
-interface InputFieldProps<T extends Record<keyof T, string>> extends Omit<TextInputProps, 'value' | 'onChangeText'> {
+const InputField = Object.assign(TextInputField, {
+    Chips: ChipsInputField
+});
+
+export default InputField;
+
+interface TextInputFieldProps<T extends Record<keyof T, string>> extends Omit<TextInputProps, 'value' | 'onChangeText'> {
     name: keyof T;
     label: string;
     formData: T;
@@ -10,7 +17,7 @@ interface InputFieldProps<T extends Record<keyof T, string>> extends Omit<TextIn
     errorMessages: Partial<Record<keyof T, string>>;
 };
 
-export default function InputField<T extends Record<keyof T, string>> ({
+function TextInputField<T extends Record<keyof T, string>> ({
     name,
     label,
     formData,
@@ -18,7 +25,7 @@ export default function InputField<T extends Record<keyof T, string>> ({
     errorMessages,
     style,
     ...textInputProps
-}: InputFieldProps<T>) {
+}: TextInputFieldProps<T>) {
     const handleChangeText = (newValue: string) => setFormData(
         formData => ({ ...formData, [name]: newValue })
     );
@@ -41,6 +48,55 @@ export default function InputField<T extends Record<keyof T, string>> ({
                     style
                 ]}
                 {...textInputProps}
+            />
+
+            {errorMessage && (
+                <Text style={styles.errorMessage}>{errorMessage}</Text>
+            )}
+        </View>
+    );
+}
+
+interface ChipsInputFieldProps<
+    T extends Record<keyof T, string>,
+    I
+> extends Omit<ChipsProps<I, string>, 'data' | 'selectedValue' | 'setSelectedValue'> {
+    name: keyof T;
+    label: string;
+    formData: T;
+    setFormData: Dispatch<SetStateAction<T>>;
+    chipsData: readonly I[];
+    errorMessages: Partial<Record<keyof T, string>>;
+};
+
+function ChipsInputField<T extends Record<keyof T, string>, I> ({
+    name,
+    label,
+    formData,
+    setFormData,
+    chipsData,
+    errorMessages,
+    ...chipsInputProps
+    
+}: ChipsInputFieldProps<T, I>) {
+    const handleSelect = (newSelectedValue: string) => setFormData(
+        formData => ({ ...formData, [name]: newSelectedValue })
+    );
+
+    const selectedValue = formData[name];
+    const errorMessage = errorMessages[name];
+
+    return (
+        <View style={styles.field}>
+            <Text style={[styles.label, errorMessage && styles.labelWithError]}>
+                {label}
+            </Text>
+
+            <Chips
+                data={chipsData}
+                selectedValue={selectedValue}
+                setSelectedValue={handleSelect}
+                {...chipsInputProps}
             />
 
             {errorMessage && (

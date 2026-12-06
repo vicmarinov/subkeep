@@ -4,7 +4,7 @@ import shadow from '../constants/shadow';
 
 type ChipValue = string | number;
 
-interface ChipsProps<T, V extends ChipValue> {
+export interface ChipsProps<T, V extends ChipValue> {
     data: readonly T[];
     keyExtractor: (item: T, index: number) => string;
     valueExtractor: (item: T) => V;
