@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { Text, View, Alert, StyleSheet } from 'react-native';
+import { Text, View, RefreshControl, Alert, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import useSettings from '../contexts/settings/use-settings';
 import type { SubscriptionsNavigatorScreenProps } from '../types/screen-props';
@@ -20,7 +20,12 @@ export default function SubscriptionDetailsScreen (
     { navigation, route }: SubscriptionsNavigatorScreenProps<'SubscriptionDetails'>
 ) {
     const subscriptionId = route.params.subscriptionId;
-    const subscriptionData = useSubscriptionData(subscriptionId);
+    
+    const {
+        subscriptionData,
+        isRefreshing,
+        handleRefresh
+    } = useSubscriptionData(subscriptionId);
 
     const { settings } = useSettings();
 
@@ -73,7 +78,16 @@ export default function SubscriptionDetailsScreen (
     );
 
     return (
-        <Screen style={styles.screen} contentContainerStyle={styles.container}>
+        <Screen
+            refreshControl={
+                <RefreshControl
+                    refreshing={isRefreshing}
+                    onRefresh={handleRefresh}
+                />
+            }
+            style={styles.screen}
+            contentContainerStyle={styles.container}
+        >
             <View style={styles.header}>
                 <CategoryIcon categoryName={subscriptionData.categoryName} size='large' />
                 <Text style={styles.name}>{subscriptionData.name}</Text>
@@ -145,34 +159,50 @@ const styles = StyleSheet.create({
 });
 
 function useSubscriptionData (subscriptionId: string) {
+    const [isRefreshing, setIsRefreshing] = useState(false);
+
     const [
         subscriptionData,
         setSubscriptionData
     ] = useState<SubscriptionData | null>();
 
+    const fetchSubscriptionData = useCallback(async (abortController: AbortController) => {
+        try {
+            const data = await subscriptionService
+                .getById(subscriptionId, abortController);
+            
+            setSubscriptionData(data);
+        } catch (error) {
+            if (abortController.signal.aborted) {
+                console.log('Subscription fetch was aborted.');
+                return;
+            }
+
+            Alert.alert(
+                'Fetch Error',
+                'Failed to fetch subscription. Please try again later.'
+            );
+
+            console.error('Subscription fetch error:', error);
+        }
+    }, [subscriptionId]);
+
     useFocusEffect(
         useCallback(() => {
             const abortController = new AbortController();
-
-            subscriptionService
-                .getById(subscriptionId, abortController)
-                .then(setSubscriptionData)
-                .catch(error => {
-                    if (abortController.signal.aborted) {
-                        console.log('Subscription fetch was aborted.');
-                        return;
-                    }
-
-                    Alert.alert(
-                        'Fetch Error',
-                        'Failed to fetch subscription. Please try again later.'
-                    );
-
-                    console.error('Subscription fetch error:', error);
-                });
+            fetchSubscriptionData(abortController);
             return () => abortController.abort();
-        }, [subscriptionId])
+        }, [fetchSubscriptionData])
     );
 
-    return subscriptionData;
+    const handleRefresh = async () => {
+        try {
+            setIsRefreshing(true);
+            await fetchSubscriptionData(new AbortController());
+        } finally {
+            setIsRefreshing(false);
+        }
+    }
+
+    return { subscriptionData, isRefreshing, handleRefresh };
 }

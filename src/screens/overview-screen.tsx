@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
-import { Text, View, Alert, StyleSheet, type LayoutChangeEvent } from 'react-native';
+import { Text, View, RefreshControl, Alert, StyleSheet, type LayoutChangeEvent } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { DonutChart } from "react-native-chart-kit/v2";
+import { DonutChart } from 'react-native-chart-kit/v2';
 import subscriptionService from '../services/subscription-service';
 import categoryService from '../services/category-service';
 import type { MenuNavigatorScreenProps } from '../types/screen-props';
@@ -15,7 +15,7 @@ import shadow from '../constants/shadow';
 export default function OverviewScreen (
     { navigation, route }: MenuNavigatorScreenProps<'OverviewTab'>
 ) {
-    const statistics = useStatistics();
+    const { statistics, isRefreshing, handleRefresh } = useStatistics();
     const [chartWidth, setChartWidth] = useState<number>(0);
 
     if (!statistics) {
@@ -30,7 +30,15 @@ export default function OverviewScreen (
     }
 
     return (
-        <Screen contentContainerStyle={styles.screenContainer}>
+        <Screen
+            refreshControl={
+                <RefreshControl
+                    refreshing={isRefreshing}
+                    onRefresh={handleRefresh}
+                />
+            }
+            contentContainerStyle={styles.screenContainer}
+        >
             <View style={styles.statisticCards}>
                 <StatisticCard
                     label='Total Count'
@@ -48,7 +56,7 @@ export default function OverviewScreen (
                 />
             </View>
 
-            {statistics.totalSubscriptions
+            {statistics.totalSubscriptions && statistics.monthlyTotalPrice
                 ? (
                     <View style={styles.section}>
                         <Text style={styles.heading}>Spendings by category</Text>
@@ -109,43 +117,58 @@ type Statistics = {
 };
 
 function useStatistics () {
+    const [isRefreshing, setIsRefreshing] = useState(false);
     const [statistics, setStatistics] = useState<Statistics>();
+
+    const fetchStatistics = useCallback(async (abortController: AbortController) => {
+        try {
+            const [
+                totalSubscriptions,
+                monthlyTotalPrice,
+                spendingsByCategory
+            ] = await Promise.all([
+                subscriptionService.getTotalCount(abortController),
+                subscriptionService.getTotalPrice(abortController),
+                categoryService.getSpendings(abortController)
+            ]);
+
+            setStatistics({
+                totalSubscriptions,
+                monthlyTotalPrice,
+                yearlyTotalPrice: monthlyTotalPrice * 12,
+                spendingsByCategory
+            });
+        } catch (error) {
+            if (abortController.signal.aborted) {
+                console.log('Statistics fetch was aborted.');
+                return;
+            }
+
+            Alert.alert(
+                'Fetch Error',
+                'Failed to fetch statistics. Please try again later.'
+            );
+
+            console.error('Statistics fetch error:', error);
+        }
+    }, []);
 
     useFocusEffect(
         useCallback(() => {
             const abortController = new AbortController();
-
-            Promise
-                .all([
-                    subscriptionService.getTotalCount(abortController),
-                    subscriptionService.getTotalPrice(abortController),
-                    categoryService.getSpendings(abortController)
-                ])
-                .then(([totalSubscriptions, monthlyTotalPrice, spendingsByCategory]) => {
-                    setStatistics({
-                        totalSubscriptions,
-                        monthlyTotalPrice,
-                        yearlyTotalPrice: monthlyTotalPrice * 12,
-                        spendingsByCategory
-                    });
-                })
-                .catch(error => {
-                    if (abortController.signal.aborted) {
-                        console.log('Statistics fetch was aborted.');
-                        return;
-                    }
-
-                    Alert.alert(
-                        'Fetch Error',
-                        'Failed to fetch statistics. Please try again later.'
-                    );
-
-                    console.error('Statistics fetch error:', error);
-                });
-
+            fetchStatistics(abortController);
             return () => abortController.abort();
-        }, [])
+        }, [fetchStatistics])
     );
 
-    return statistics;
+    const handleRefresh = async () => {
+        try {
+            setIsRefreshing(true);
+            await fetchStatistics(new AbortController());
+        } finally {
+            setIsRefreshing(false);
+        }
+    }
+
+    return { statistics, isRefreshing, handleRefresh };
 }

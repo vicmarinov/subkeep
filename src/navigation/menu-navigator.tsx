@@ -11,7 +11,6 @@ import AddSubscriptionButton from '../components/add-subscription-button';
 const TabNavigator = createNativeBottomTabNavigator<MenuNavigatorParamList>();
 
 export default function MenuNavigator () {
-    // TODO: Make sure that all tab icons are displayed correctly on Android
     return (
         <TabNavigator.Navigator screenOptions={{
             headerShown: true,

@@ -19,15 +19,17 @@ interface ScrollableScreenProps {
     children?: ReactNode;
     style?: StyleProp<ViewStyle>;
     contentContainerStyle?: StyleProp<ViewStyle>;
+    refreshControl?: ReactElement;
 }
 
 function ScrollableScreen ({
-    children, style, contentContainerStyle
+    children, style, contentContainerStyle, refreshControl
 }: ScrollableScreenProps) {
     const androidPaddings = useAndroidPaddings();
 
     return (
         <ScrollView
+            refreshControl={refreshControl}
             contentInsetAdjustmentBehavior="automatic"
             style={[styles.screen, style]}
             contentContainerStyle={[
@@ -44,16 +46,18 @@ interface NonScrollableScreenProps {
     children?: ReactNode;
     style?: StyleProp<ViewStyle>;
     contentContainerStyle?: StyleProp<ViewStyle>;
+    refreshControl?: ReactElement;
 }
 
 function NonScrollableScreen ({
-    children, style, contentContainerStyle
+    children, style, contentContainerStyle, refreshControl
 }: NonScrollableScreenProps) {
     const androidPaddings = useAndroidPaddings();
 
     return (
         <ScrollView
             scrollEnabled={false}
+            refreshControl={refreshControl}
             contentInsetAdjustmentBehavior="automatic"
             style={[styles.screen, style]}
             contentContainerStyle={[

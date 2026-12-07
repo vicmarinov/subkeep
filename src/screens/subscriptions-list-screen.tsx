@@ -20,7 +20,11 @@ export default function SubscriptionsListScreen (
     
     const [selectedCategoryName, setSelectedCategoryName] = useState('All');
 
-    const subscriptionsData = useSubscriptionsData(selectedCategoryName);
+    const {
+        subscriptionsData,
+        isRefreshing,
+        handleRefresh
+    } = useSubscriptionsData(selectedCategoryName);
 
     return (
         <Screen.FlatList
@@ -52,6 +56,9 @@ export default function SubscriptionsListScreen (
                 } />
             }
 
+            refreshing={isRefreshing}
+            onRefresh={handleRefresh}
+
             contentContainerStyle={styles.subscriptionsContainer}
             style={styles.screen}
         />
@@ -67,47 +74,60 @@ const styles = StyleSheet.create({
     }
 });
 
-function useSubscriptionsData (
-    selectedCategoryName: string
-): SubscriptionBriefData[] | undefined {
+function useSubscriptionsData (selectedCategoryName: string) {
+    const [isRefreshing, setIsRefreshing] = useState(false);
+
     const [
         subscriptionsData,
         setSubscriptionsData
     ] = useState<SubscriptionBriefData[]>();
 
+    const fetchSubscriptionsData = useCallback(async (abortController: AbortController) => {
+        const filter = {
+            categoryName:
+                selectedCategoryName === 'All'
+                    ? undefined
+                : selectedCategoryName === 'Other'
+                    ? null
+                    : selectedCategoryName
+        };
+
+        try {
+            const data = await subscriptionService
+                .getAll(abortController, filter);
+            
+            setSubscriptionsData(data);
+        } catch (error) {
+            if (abortController.signal.aborted) {
+                console.log('Subscriptions fetch was aborted.');
+                return;
+            }
+
+            Alert.alert(
+                'Fetch Error',
+                'Failed to fetch subscriptions. Please try again later.'
+            );
+
+            console.error('Subscriptions fetch error:', error);
+        }
+    }, [selectedCategoryName]);
+
     useFocusEffect(
         useCallback(() => {
-            const filter = {
-                categoryName:
-                    selectedCategoryName === 'All'
-                        ? undefined
-                    : selectedCategoryName === 'Other'
-                        ? null
-                        : selectedCategoryName
-            };
-    
             const abortController = new AbortController();
-    
-            subscriptionService
-                .getAll(abortController, filter)
-                .then(setSubscriptionsData)
-                .catch(error => {
-                    if (abortController.signal.aborted) {
-                        console.log('Subscriptions fetch was aborted.');
-                        return;
-                    }
-    
-                    Alert.alert(
-                        'Fetch Error',
-                        'Failed to fetch subscriptions. Please try again later.'
-                    );
-    
-                    console.error('Subscriptions fetch error:', error);
-                });
-    
+            fetchSubscriptionsData(abortController);
             return () => abortController.abort();
-        }, [selectedCategoryName])
+        }, [fetchSubscriptionsData])
     );
 
-    return subscriptionsData;
+    const handleRefresh = async () => {
+        try {
+            setIsRefreshing(true);
+            await fetchSubscriptionsData(new AbortController());
+        } finally {
+            setIsRefreshing(false);
+        }
+    }
+
+    return { subscriptionsData, isRefreshing, handleRefresh };
 }
