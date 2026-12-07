@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import useAuth from '../contexts/auth/use-auth';
 import MenuNavigator from './menu-navigator';
@@ -21,7 +22,7 @@ export default function RootNavigator () {
     return (
         <StackNavigator.Navigator screenOptions={{
             headerTitleStyle: { color: colorPalette.blackText },
-            headerTransparent: true,
+            headerTransparent: Platform.OS === 'ios',
             headerBackButtonDisplayMode: 'generic'
         }}>
             <StackNavigator.Screen

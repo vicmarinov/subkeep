@@ -17,7 +17,7 @@ export default function MenuNavigator () {
             headerShown: true,
             headerLargeTitleEnabled: true,
             headerTitleStyle: { color: colorPalette.blackText },
-            headerTransparent: true
+            headerTransparent: Platform.OS === 'ios'
         }}>
             <TabNavigator.Screen
                 name='OverviewTab'

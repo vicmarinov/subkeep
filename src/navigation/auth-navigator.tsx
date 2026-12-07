@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import LoginScreen from '../screens/auth/login-screen';
 import SignupScreen from '../screens/auth/signup-screen';
@@ -11,7 +12,7 @@ export default function AuthNavigator () {
         <StackNavigator.Navigator screenOptions={{
             headerLargeTitleEnabled: true,
             headerTitleStyle: { color: colorPalette.blackText },
-            headerTransparent: true
+            headerTransparent: Platform.OS === 'ios'
         }}>
             <StackNavigator.Screen
                 name='Login'

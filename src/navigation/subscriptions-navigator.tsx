@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import SubscriptionsListScreen from '../screens/subscriptions-list-screen';
 import SubscriptionDetailsScreen from '../screens/subscription-details-screen';
@@ -11,7 +12,7 @@ export default function SubscriptionsNavigator () {
     return (
         <StackNavigator.Navigator screenOptions={{
             headerTitleStyle: { color: colorPalette.blackText },
-            headerTransparent: true
+            headerTransparent: Platform.OS === 'ios'
         }}>
             <StackNavigator.Screen
                 name='SubscriptionsList'

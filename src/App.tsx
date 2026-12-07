@@ -31,7 +31,7 @@ export default function App () {
 
     return (
         <SafeAreaProvider>
-            <StatusBar />
+            <StatusBar barStyle='auto' />
 
             <AuthContextProvider>
                 <SettingsProvider>
