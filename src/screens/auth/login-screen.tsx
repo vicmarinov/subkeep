@@ -71,7 +71,7 @@ export default function LoginScreen (
 
     return (
         <Screen contentContainerStyle={styles.container}>
-            <View>
+            <View style={styles.header}>
                 <Text style={styles.heading}>SubKeep</Text>
                 <Text style={styles.text}>Keep your subscriptions clear and under control.</Text>
             </View>

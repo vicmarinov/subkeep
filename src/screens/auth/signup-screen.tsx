@@ -74,7 +74,7 @@ export default function SignupScreen (
 
     return (
         <Screen contentContainerStyle={styles.container}>
-            <View>
+            <View style={styles.header}>
                 <Text style={styles.heading}>Create Account</Text>
                 <Text style={styles.text}>Start tracking your recurring expenses effortlessly</Text>
             </View>
