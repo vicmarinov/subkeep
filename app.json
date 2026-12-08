@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "subkeep",
+    "name": "SubKeep",
     "slug": "subkeep",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -37,6 +37,12 @@
           "enableBackgroundRemoteNotifications": false
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "b263a989-2ba5-46c0-9c24-bac2e653771f"
+      }
+    },
+    "owner": "vicmarinov"
   }
 }
