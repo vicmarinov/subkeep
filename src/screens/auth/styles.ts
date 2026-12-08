@@ -7,6 +7,10 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         gap: 20
     },
+    header: {
+        paddingTop: 40,
+        paddingBottom: 20
+    },
     heading: {
         color: colorPalette.blackText,
         textAlign: 'center',

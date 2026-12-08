@@ -10,9 +10,10 @@ const StackNavigator = createNativeStackNavigator<AuthNavigatorParamList>();
 export default function AuthNavigator () {
     return (
         <StackNavigator.Navigator screenOptions={{
-            headerLargeTitleEnabled: true,
-            headerTitleStyle: { color: colorPalette.blackText },
-            headerTransparent: Platform.OS === 'ios'
+            headerShown: Platform.OS !== 'ios',
+            headerTitleStyle: {
+                color: colorPalette.blackText
+            }
         }}>
             <StackNavigator.Screen
                 name='Login'
