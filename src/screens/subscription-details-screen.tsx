@@ -104,10 +104,12 @@ export default function SubscriptionDetailsScreen (
                 'Added On': formatDate(new Date(subscriptionData.created_at))
             }} />
 
-            <View style={styles.notes}>
-                <Text style={styles.notesLabel}>Notes</Text>
-                <Text style={styles.notesText}>{subscriptionData.notes}</Text>
-            </View>
+            {subscriptionData.notes && (
+                <View style={styles.notes}>
+                    <Text style={styles.notesLabel}>Notes</Text>
+                    <Text style={styles.notesText}>{subscriptionData.notes}</Text>
+                </View>
+            )}
 
             <View style={styles.controls}>
                 <Button title='Edit' onPress={handleEdit} />
