@@ -8,6 +8,8 @@
 
 **Main Purpose:** SubKeep is a subscription tracking application that helps users manage their recurring expenses in one place. It allows users to keep track of subscription prices, categories, billing dates, and upcoming payments. The application also provides spending statistics and billing reminders to help users maintain better control over their recurring expenses.
 
+A built version of the application can be installed on Android devices using [this `.apk` file](https://expo.dev/accounts/vicmarinov/projects/subkeep/builds/792ad71b-fc54-45a6-8549-2283fa4b053c).
+
 ## 2. User Access & Permissions
 
 ### Guest (Not Authenticated)
@@ -268,3 +270,42 @@ When reminders are disabled, all scheduled SubKeep billing reminders are cancell
 - The Overview screen displays a message when spending data is unavailable.
 - Missing subscription details are handled with an alert and navigation back to the previous screen.
 - Optional subscription notes are displayed only when provided.
+
+## 12. Installation & Running the Project
+
+### Prerequisites
+
+Make sure the following tools are installed:
+
+- [Git](https://git-scm.com/)
+- [Node.js](https://nodejs.org/)
+- [Expo Go](https://expo.dev/go) (for running the application on a physical device)
+- [Android Studio](https://developer.android.com/studio) or [Xcode](https://developer.apple.com/xcode) (for running the application on an emulator or simulator)
+
+### Installation
+
+1. Clone the repository: `git clone https://github.com/vicmarinov/subkeep.git`.
+2. Navigate to the project directory: `cd subkeep`.
+3. Install the project dependencies: `npm install`.
+4. Configure the environment variables in the `.env` file, using the credentials of your own Supabase project having the necessary database schema and authentication setup.
+
+### Running the Project
+
+Start the Expo development server: `npm start`.
+
+After the development server starts, the application can be launched using one of the following options:
+
+- **Physical device:** Scan the QR code using Expo Go.
+- **Android emulator:** Press `a` in the terminal.
+- **iOS simulator:** Press `i` in the terminal (macOS with Xcode required).
+
+Alternatively, run the application directly on a specific platform:
+
+- Android: `npm run android`
+- iOS: `npm run ios`
+
+### Backend Configuration
+
+SubKeep requires a configured Supabase project with the necessary database tables, authentication settings, and Row Level Security policies.
+
+The application uses Supabase for authentication and subscription data storage. Make sure the backend is properly configured before running the application.
