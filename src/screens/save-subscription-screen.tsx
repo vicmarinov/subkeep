@@ -1,6 +1,7 @@
 import { useState, useEffect, useLayoutEffect } from 'react';
 import { View, StyleSheet, Alert } from 'react-native';
 import zod from 'zod';
+import useSettings from '../contexts/settings/use-settings';
 import useCategories from '../contexts/categories/use-categories';
 import type { RootNavigatorScreenProps } from '../types/screen-props';
 import type { Create as SubscriptionCreateData } from '../types/subscriptions';
@@ -30,6 +31,7 @@ export default function SaveSubscriptionScreen (
         ? route.params.subscriptionId
         : null;
     
+    const { settings } = useSettings();
     const { categories, isLoading: categoriesAreLoading } = useCategories();
     
     useLayoutEffect(() => {
@@ -142,11 +144,13 @@ export default function SaveSubscriptionScreen (
                 savedSubscriptionId = await subscriptionService.create(data);
             }
 
-            await billingReminderService.schedule(
-                savedSubscriptionId!,
-                data.name,
-                data.billing_day_of_month
-            );
+            if (settings.sendBillingReminders) {
+                await billingReminderService.schedule({
+                    id: savedSubscriptionId!,
+                    name: data.name,
+                    billing_day_of_month: data.billing_day_of_month
+                });
+            }
 
             navigation.goBack();
         } catch (error) {

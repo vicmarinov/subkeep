@@ -1,16 +1,15 @@
 import * as Notifications from 'expo-notifications';
-import type { Id as SubscriptionId } from '../types/subscriptions';
+import { supabase } from '../lib/supabase';
+import type { BillingReminderData } from '../types/subscriptions';
 
 const NOTIFICATION_TYPE = 'billing-reminder';
 
 const getBillingReminderId = (
-    subscriptionId: SubscriptionId
+    subscriptionId: BillingReminderData['id']
 ) => `${NOTIFICATION_TYPE}:${subscriptionId}`;
 
 async function schedule (
-    subscriptionId: SubscriptionId,
-    subscriptionName: string,
-    billingDayOfMonth: number
+    subscriptionData: BillingReminderData
 ): Promise<void> {
     const permissions = await Notifications.getPermissionsAsync();
 
@@ -27,35 +26,72 @@ async function schedule (
         }
     }
 
-    await cancel(subscriptionId);
+    await cancel(subscriptionData.id);
 
     await Notifications.scheduleNotificationAsync({
-        identifier: getBillingReminderId(subscriptionId),
+        identifier: getBillingReminderId(subscriptionData.id),
         content: {
             title: 'Upcoming payment',
-            body: `${subscriptionName} is due today.`,
+            body: `${subscriptionData.name} is due today.`,
             data: {
-                subscriptionId,
+                subscriptionId: subscriptionData.id,
                 type: NOTIFICATION_TYPE
             }
         },
         trigger: {
             type: Notifications.SchedulableTriggerInputTypes.MONTHLY,
-            day: billingDayOfMonth,
+            day: subscriptionData.billing_day_of_month,
             hour: 9,
             minute: 0
         }
     });
 }
 
-async function cancel (subscriptionId: SubscriptionId): Promise<void> {
+async function cancel (
+    subscriptionId: BillingReminderData['id']
+): Promise<void> {
     const billingReminderId = getBillingReminderId(subscriptionId);
     await Notifications.cancelScheduledNotificationAsync(billingReminderId);
 }
 
+async function scheduleAll (): Promise<void> {
+    const response = await supabase
+        .from('subscriptions')
+        .select('id, name, billing_day_of_month');
+    
+    if (!response.success) {
+        throw response.error;
+    }
+
+    const subscriptions = response.data;
+
+    await Promise.all(
+        subscriptions.map(data => schedule(data))
+    );
+}
+
+async function cancelAll (): Promise < void> {
+    const scheduledNotifications = await Notifications
+        .getAllScheduledNotificationsAsync();
+    
+    const billingReminders = scheduledNotifications.filter(
+        notification => notification.content.data?.type === NOTIFICATION_TYPE
+    );
+
+    
+    await Promise.all(
+        billingReminders.map(
+            notification => Notifications
+                .cancelScheduledNotificationAsync(notification.identifier)
+        )
+    );
+}
+
 const billingReminderService = {
     schedule,
-    cancel
+    cancel,
+    scheduleAll,
+    cancelAll
 };
 
 export default billingReminderService;

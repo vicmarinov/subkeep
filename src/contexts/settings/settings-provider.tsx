@@ -7,7 +7,10 @@ import currencies from '../../constants/currencies';
 export default function SettingsProvider (
     { children }: { children: ReactNode; }
 ) {
-    const defaultValue = { currency: currencies['USD'] };
+    const defaultValue: Settings = {
+        currency: currencies['USD'],
+        sendBillingReminders: true
+    };
 
     const [
         settings,

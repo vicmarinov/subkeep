@@ -1,7 +1,9 @@
-import { Text, View, Pressable, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { Text, View, Switch, Pressable, StyleSheet, Alert } from 'react-native';
 import useAuth from '../contexts/auth/use-auth';
 import useSettings from '../contexts/settings/use-settings';
 import authService from '../services/auth-service';
+import billingReminderService from '../services/billing-reminder-service';
 import type { MenuNavigatorScreenProps } from '../types/screen-props';
 import type { Currency } from '../types/settings';
 import Screen from '../components/screen';
@@ -25,6 +27,8 @@ export default function SettingsScreen (
         clearContext: clearSettingsContext
     } = useSettings();
 
+    const [isToggling, setIsToggling] = useState(false);
+
     const handleCurrencySelection = (selectedName: Currency['name']) => {
         const selectedCurrency = Object.values(currencies)
             .find(currency => currency.name == selectedName)!;
@@ -33,6 +37,25 @@ export default function SettingsScreen (
             ...settings,
             currency: selectedCurrency
         }))
+    }
+
+    const handleSendBillingRemindersToggle = async (sendBillingReminders: boolean) => {
+        try {
+            setIsToggling(true);
+            const action = sendBillingReminders ? 'scheduleAll' : 'cancelAll';
+            await billingReminderService[action]()
+
+            setSettings(settings => ({ ...settings, sendBillingReminders }));
+        } catch (error) {
+            Alert.alert(
+                'Error',
+                'An error occurred while toggling the "Send Billing Reminders" setting. Please try again.'
+            );
+
+            console.error('Toggling `sendBillingReminders` setting error:', error);
+        } finally {
+            setIsToggling(false);
+        }
     }
 
     const handleLogout = () => {
@@ -57,6 +80,18 @@ export default function SettingsScreen (
                     selectedValue={settings.currency.name}
                     setSelectedValue={handleCurrencySelection}
                 />
+            </View>
+
+            <View style={styles.card}>
+                <Text style={styles.heading}>Notifications</Text>
+                <View style={styles.inputField}>
+                    <Text style={styles.text}>Send Billing Reminders</Text>
+                    <Switch
+                        value={settings.sendBillingReminders}
+                        onValueChange={handleSendBillingRemindersToggle}
+                        disabled={isToggling}
+                    />
+                </View>
             </View>
 
             <Pressable
@@ -97,6 +132,14 @@ const styles = StyleSheet.create({
     heading: {
         color: colorPalette.blackText,
         fontWeight: 'bold'
+    },
+    text: {
+        color: colorPalette.text
+    },
+    inputField: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center'
     },
     logoutContainer: {
         flexDirection: 'row',

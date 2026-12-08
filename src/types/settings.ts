@@ -8,4 +8,5 @@ export type Currency = {
 
 export type SettingsData = {
     currency: Currency;
+    sendBillingReminders: boolean;
 };
