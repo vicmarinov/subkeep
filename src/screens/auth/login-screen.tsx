@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text, View, KeyboardAvoidingView, Alert, Platform } from 'react-native';
+import { Text, View, Alert } from 'react-native';
 import { Link } from '@react-navigation/native';
 import useAuth from '../../contexts/auth/use-auth';
 import zod from 'zod';
@@ -70,48 +70,43 @@ export default function LoginScreen (
     };
 
     return (
-        <Screen>
-            <KeyboardAvoidingView
-                style={styles.container}
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            >
-                <View>
-                    <Text style={styles.heading}>SubKeep</Text>
-                    <Text style={styles.text}>Keep your subscriptions clear and under control.</Text>
-                </View>
+        <Screen contentContainerStyle={styles.container}>
+            <View>
+                <Text style={styles.heading}>SubKeep</Text>
+                <Text style={styles.text}>Keep your subscriptions clear and under control.</Text>
+            </View>
 
-                <View style={styles.form}>
-                    <InputField
-                        name='email'
-                        label='Email Address'
-                        {...commonTextFieldProps}
-                        textContentType='emailAddress'
-                        keyboardType='email-address'
-                        autoCapitalize='none'
-                        autoCorrect={false}
-                    />
-                    <InputField
-                        name='password'
-                        label='Password'
-                        onSubmitEditing={handleSubmit}
-                        {...commonTextFieldProps}
-                        secureTextEntry={true}
-                        textContentType='password'
-                        autoComplete='password'
-                        autoCapitalize='none'
-                        autoCorrect={false}
-                    />
+            <View style={styles.form}>
+                <InputField
+                    name='email'
+                    label='Email Address'
+                    {...commonTextFieldProps}
+                    textContentType='emailAddress'
+                    keyboardType='email-address'
+                    autoCapitalize='none'
+                    autoCorrect={false}
+                />
+                <InputField
+                    name='password'
+                    label='Password'
+                    onSubmitEditing={handleSubmit}
+                    {...commonTextFieldProps}
+                    secureTextEntry={true}
+                    textContentType='password'
+                    autoComplete='password'
+                    autoCapitalize='none'
+                    autoCorrect={false}
+                />
 
-                    <Button
-                        title='Log In'
-                        type='active'
-                        onPress={handleSubmit}
-                        disabled={isSubmitting}
-                    />
-                </View>
+                <Button
+                    title='Log In'
+                    type='active'
+                    onPress={handleSubmit}
+                    disabled={isSubmitting}
+                />
+            </View>
 
-                <Text style={styles.text}>Don't have an account? <Link screen='Signup' style={styles.link}>Create an account</Link></Text>
-            </KeyboardAvoidingView>
+            <Text style={styles.text}>Don't have an account? <Link screen='Signup' style={styles.link}>Create an account</Link></Text>
         </Screen>
     );
 }

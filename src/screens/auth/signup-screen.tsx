@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text, View, KeyboardAvoidingView, Alert, Platform } from 'react-native';
+import { Text, View, Alert } from 'react-native';
 import { Link, CommonActions } from '@react-navigation/native';
 import useAuth from '../../contexts/auth/use-auth';
 import zod from 'zod';
@@ -73,65 +73,60 @@ export default function SignupScreen (
     };
 
     return (
-        <Screen>
-            <KeyboardAvoidingView
-                style={styles.container}
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            >
-                <View>
-                    <Text style={styles.heading}>Create Account</Text>
-                    <Text style={styles.text}>Start tracking your recurring expenses effortlessly</Text>
-                </View>
+        <Screen contentContainerStyle={styles.container}>
+            <View>
+                <Text style={styles.heading}>Create Account</Text>
+                <Text style={styles.text}>Start tracking your recurring expenses effortlessly</Text>
+            </View>
 
-                <View style={styles.form}>
-                    <InputField
-                        name='fullName'
-                        label='Full Name'
-                        {...commonTextFieldProps}
-                        textContentType='name'
-                        autoCorrect={false}
-                    />
-                    <InputField
-                        name='email'
-                        label='Email Address'
-                        {...commonTextFieldProps}
-                        textContentType='emailAddress'
-                        keyboardType='email-address'
-                        autoCapitalize='none'
-                        autoCorrect={false}
-                    />
-                    <InputField
-                        name='password'
-                        label='Password'
-                        {...commonTextFieldProps}
-                        secureTextEntry={true}
-                        textContentType='newPassword'
-                        autoComplete='new-password'
-                        autoCapitalize='none'
-                        autoCorrect={false}
-                    />
-                    <InputField
-                        name='repeatPassword'
-                        label='Repeat Password'
-                        onSubmitEditing={handleSubmit}
-                        {...commonTextFieldProps}
-                        secureTextEntry={true}
-                        textContentType='newPassword'
-                        autoComplete='new-password'
-                        autoCapitalize='none'
-                        autoCorrect={false}
-                    />
+            <View style={styles.form}>
+                <InputField
+                    name='fullName'
+                    label='Full Name'
+                    {...commonTextFieldProps}
+                    textContentType='name'
+                    autoCorrect={false}
+                />
+                <InputField
+                    name='email'
+                    label='Email Address'
+                    {...commonTextFieldProps}
+                    textContentType='emailAddress'
+                    keyboardType='email-address'
+                    autoCapitalize='none'
+                    autoCorrect={false}
+                />
+                <InputField
+                    name='password'
+                    label='Password'
+                    {...commonTextFieldProps}
+                    secureTextEntry={true}
+                    textContentType='newPassword'
+                    autoComplete='new-password'
+                    autoCapitalize='none'
+                    autoCorrect={false}
+                />
+                <InputField
+                    name='repeatPassword'
+                    label='Repeat Password'
+                    onSubmitEditing={handleSubmit}
+                    {...commonTextFieldProps}
+                    secureTextEntry={true}
+                    textContentType='newPassword'
+                    autoComplete='new-password'
+                    autoCapitalize='none'
+                    autoCorrect={false}
+                />
 
-                    <Button
-                        title='Sign Up'
-                        type='active'
-                        onPress={handleSubmit}
-                        disabled={isSubmitting}
-                    />
-                </View>
+                <Button
+                    title='Sign Up'
+                    type='active'
+                    onPress={handleSubmit}
+                    disabled={isSubmitting}
+                />
+            </View>
 
-                <Text style={styles.text}>Already have an account? <Link action={CommonActions.goBack()} style={styles.link}>Log in</Link></Text>
-            </KeyboardAvoidingView>
+            <Text style={styles.text}>Already have an account? <Link action={CommonActions.goBack()} style={styles.link}>Log in</Link></Text>
         </Screen>
     );
 }

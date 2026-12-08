@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect } from 'react';
-import { View, KeyboardAvoidingView, StyleSheet, Alert, Platform } from 'react-native';
+import { View, StyleSheet, Alert } from 'react-native';
 import zod from 'zod';
 import useCategories from '../contexts/categories/use-categories';
 import type { RootNavigatorScreenProps } from '../types/screen-props';
@@ -166,56 +166,52 @@ export default function SaveSubscriptionScreen (
 
     return (
         <Screen contentContainerStyle={styles.screenContainer}>
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            >
-                <View style={styles.form}>
-                    <InputField
-                        name='name'
-                        label='Service Name'
-                        {...commonInputFieldProps}
-                    />
-                    <InputField.Chips
-                        name='categoryName'
-                        label='Category'
-                        chipsData={[{ name: 'Other', id: null }, ...categories]}
-                        keyExtractor={category => String(category.id)}
-                        valueExtractor={category => category.name}
-                        {...commonInputFieldProps}
-                    />
-                    <InputField
-                        name='price'
-                        label='Price'
-                        {...commonInputFieldProps}
-                        keyboardType='decimal-pad'
-                    />
-                    <InputField
-                        name='billingDayOfMonth'
-                        label='Billing Day of Month'
-                        {...commonInputFieldProps}
-                        keyboardType='number-pad'
-                    />
-                    <InputField
-                        name='notes'
-                        label='Notes'
-                        onSubmitEditing={handleSubmit}
-                        {...commonInputFieldProps}
-                    />
-                    
-                    <Button
-                        title={
-                            mode === 'create'
-                                ? 'Add Subscription'
-                            : mode === 'edit'
-                                ? 'Save Changes'
-                                : 'Save Subscription'
-                        }
-                        type='active'
-                        onPress={handleSubmit}
-                        disabled={isSubmitting}
-                    />
-                </View>
-            </KeyboardAvoidingView>
+            <View style={styles.form}>
+                <InputField
+                    name='name'
+                    label='Service Name'
+                    {...commonInputFieldProps}
+                />
+                <InputField.Chips
+                    name='categoryName'
+                    label='Category'
+                    chipsData={[{ name: 'Other', id: null }, ...categories]}
+                    keyExtractor={category => String(category.id)}
+                    valueExtractor={category => category.name}
+                    {...commonInputFieldProps}
+                />
+                <InputField
+                    name='price'
+                    label='Price'
+                    {...commonInputFieldProps}
+                    keyboardType='decimal-pad'
+                />
+                <InputField
+                    name='billingDayOfMonth'
+                    label='Billing Day of Month'
+                    {...commonInputFieldProps}
+                    keyboardType='number-pad'
+                />
+                <InputField
+                    name='notes'
+                    label='Notes'
+                    onSubmitEditing={handleSubmit}
+                    {...commonInputFieldProps}
+                />
+                
+                <Button
+                    title={
+                        mode === 'create'
+                            ? 'Add Subscription'
+                        : mode === 'edit'
+                            ? 'Save Changes'
+                            : 'Save Subscription'
+                    }
+                    type='active'
+                    onPress={handleSubmit}
+                    disabled={isSubmitting}
+                />
+            </View>
         </Screen>
     );
 }

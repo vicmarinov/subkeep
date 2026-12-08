@@ -1,6 +1,7 @@
 import { useContext, type ReactNode, type ReactElement } from 'react';
-import { ScrollView, FlatList, StyleSheet, Platform } from 'react-native';
-import type { ViewStyle, StyleProp, FlatListProps } from 'react-native';
+import { ScrollView, FlatList, RefreshControl, StyleSheet, Platform } from 'react-native';
+import type { ScrollViewProps, FlatListProps, ViewStyle, StyleProp } from 'react-native';
+import { KeyboardAwareScrollView, KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderHeightContext } from '@react-navigation/elements';
@@ -28,17 +29,14 @@ function ScrollableScreen ({
     const androidPaddings = useAndroidPaddings();
 
     return (
-        <ScrollView
+        <KeyboardAwareScrollView
             refreshControl={refreshControl}
-            contentInsetAdjustmentBehavior="automatic"
-            style={[styles.screen, style]}
-            contentContainerStyle={[
-                androidPaddings,
-                contentContainerStyle
-            ]}
+            contentInsetAdjustmentBehavior='automatic'
+            style={[styles.screen, styles.screenView, style]}
+            contentContainerStyle={[androidPaddings, contentContainerStyle]}
         >
             {children}
-        </ScrollView>
+        </KeyboardAwareScrollView>
     );
 }
 
@@ -50,30 +48,38 @@ interface NonScrollableScreenProps {
 }
 
 function NonScrollableScreen ({
-    children, style, contentContainerStyle, refreshControl
+    children, style, contentContainerStyle
 }: NonScrollableScreenProps) {
     const androidPaddings = useAndroidPaddings();
 
     return (
-        <ScrollView
-            scrollEnabled={false}
-            refreshControl={refreshControl}
-            contentInsetAdjustmentBehavior="automatic"
-            style={[styles.screen, style]}
-            contentContainerStyle={[
-                androidPaddings,
-                { flexGrow: 1 },
-                contentContainerStyle
-            ]}
+        <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={[styles.screen, styles.screenView]}
         >
-            {children}
-        </ScrollView>
+            <ScrollView
+                scrollEnabled={false}
+                contentInsetAdjustmentBehavior='automatic'
+                style={[styles.screenView, style]}
+                contentContainerStyle={[
+                    styles.screenView,
+                    androidPaddings,
+                    contentContainerStyle
+                ]}
+            >
+                {children}
+            </ScrollView>
+        </KeyboardAvoidingView>
     );
 }
 
 interface FlatListScreenProps<T> extends Omit<
     FlatListProps<T>,
-    'contentInsetAdjustmentBehavior' | 'ListHeaderComponent' | 'stickyHeaderIndices'
+    | 'contentInsetAdjustmentBehavior'
+    | 'ListHeaderComponent'
+    | 'stickyHeaderIndices'
+    | 'refreshControl'
+    | 'renderScrollComponent'
 > {
     header?: ReactElement;
     stickyHeader?: boolean;
@@ -82,12 +88,28 @@ interface FlatListScreenProps<T> extends Omit<
 function FlatListScreen<T> ({
     header,
     stickyHeader,
+    refreshing,
+    onRefresh,
     style,
     contentContainerStyle,
     ...flatListProps
 }: FlatListScreenProps<T>) {
     const androidPaddings = useAndroidPaddings();
     const isStickyHeader = !!header && stickyHeader;
+
+    const refreshControl = onRefresh ? (
+        <RefreshControl
+            refreshing={Boolean(refreshing)}
+            onRefresh={onRefresh}
+        />
+    ) : undefined;
+
+    const createKeyboardAwareScrollView = (props: ScrollViewProps) => (        
+        <KeyboardAwareScrollView
+            {...props}
+            refreshControl={refreshControl}
+        />
+    );
 
     return (
         <FlatList
@@ -96,6 +118,7 @@ function FlatListScreen<T> ({
             contentContainerStyle={[androidPaddings, contentContainerStyle]}
             ListHeaderComponent={header}
             stickyHeaderIndices={isStickyHeader ? [0] : undefined}
+            renderScrollComponent={createKeyboardAwareScrollView}
             {...flatListProps}
         />
     );
@@ -103,7 +126,9 @@ function FlatListScreen<T> ({
 
 const styles = StyleSheet.create({
     screen: {
-        backgroundColor: colorPalette.background,
+        backgroundColor: colorPalette.background
+    },
+    screenView: {
         flex: 1
     }
 });

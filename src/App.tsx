@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { StatusBar, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { NavigationContainer } from '@react-navigation/native';
 import RootNavigator from './navigation/root-navigator';
 import AuthContextProvider from './contexts/auth/auth-provider';
@@ -32,16 +33,18 @@ export default function App () {
     return (
         <SafeAreaProvider>
             <StatusBar barStyle='auto' />
-
-            <AuthContextProvider>
-                <SettingsProvider>
-                    <CategoriesProvider>
-                        <NavigationContainer >
-                            <RootNavigator />
-                        </NavigationContainer>
-                    </CategoriesProvider>
-                </SettingsProvider>
-            </AuthContextProvider>
+            
+            <KeyboardProvider>
+                <AuthContextProvider>
+                    <SettingsProvider>
+                        <CategoriesProvider>
+                            <NavigationContainer >
+                                <RootNavigator />
+                            </NavigationContainer>
+                        </CategoriesProvider>
+                    </SettingsProvider>
+                </AuthContextProvider>
+            </KeyboardProvider>
         </SafeAreaProvider>
     );
 }
