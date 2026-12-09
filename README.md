@@ -8,7 +8,7 @@
 
 **Main Purpose:** SubKeep is a subscription tracking application that helps users manage their recurring expenses in one place. It allows users to keep track of subscription prices, categories, billing dates, and upcoming payments. The application also provides spending statistics and billing reminders to help users maintain better control over their recurring expenses.
 
-A built version of the application can be installed on Android devices using [this `.apk` file](https://expo.dev/accounts/vicmarinov/projects/subkeep/builds/d9efdbf8-462d-429a-9c8b-98fc119ab2e7).
+A built version of the application can be installed on Android devices using [this release `.apk` file](https://github.com/vicmarinov/subkeep/releases/download/v1.0.0/subkeep-v1.0.0.apk).
 
 ## 2. User Access & Permissions
 
